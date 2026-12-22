@@ -197,7 +197,7 @@ declare -A verified_ids
 for name in "$file" update.json upstream-update.json SHA256SUMS; do
   # The release can still appear temporarily untagged; subsequent reads use ID, not tag.
   latest_draft=$(gh api "repos/$MIRROR/releases/$release_id")
-  jq -e '.draft == true' <<< "$latest_draft" >/dev/null
+  jq -e --arg marker "$marker" '.draft == true and ((.body // "") | contains($marker))' <<< "$latest_draft" >/dev/null
   matching=$(jq -c --arg name "$name" '[.assets[]? | select(.name == $name)]' <<< "$latest_draft")
   present=$(jq length <<< "$matching")
   [[ "$present" -le 1 ]]
